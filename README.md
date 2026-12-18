@@ -1,17 +1,17 @@
-# expense_tracker
+# Catatan Keuangan
 
-A new Flutter project.
+Aplikasi pencatat keuangan pribadi yang dibangun dengan Flutter. Pengguna dapat mencatat pemasukan dan pengeluaran, melihat saldo secara langsung, serta mengelola transaksi per kategori.
 
-## Getting Started
+## Fitur
+- Tambah, ubah, dan hapus transaksi (pemasukan dan pengeluaran)
+- Ringkasan saldo, total pemasukan, dan total pengeluaran
+- Kategori transaksi dan pemilih tanggal
+- Validasi form
+- Mode terang dan gelap mengikuti pengaturan perangkat
 
-This project is a starting point for a Flutter application.
+## Teknologi
+- Flutter dan Dart
+- Provider untuk state management
+- Material 3
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Struktur Kode
