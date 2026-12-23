@@ -1,5 +1,7 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../models/transaksi.dart';
 import '../providers/transaksi_provider.dart';
 import '../utils/format.dart';
@@ -15,12 +17,45 @@ class BerandaScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _keluar(BuildContext context) async {
+    final yakin = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Keluar?'),
+        content: const Text('Kamu akan keluar dari akun ini.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Keluar'),
+          ),
+        ],
+      ),
+    );
+    if (yakin == true) {
+      await FirebaseAuth.instance.signOut();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = context.watch<TransaksiProvider>();
+    final email = FirebaseAuth.instance.currentUser?.email ?? '';
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Catatan Keuangan')),
+      appBar: AppBar(
+        title: const Text('Catatan Keuangan'),
+        actions: [
+          IconButton(
+            tooltip: 'Keluar ($email)',
+            icon: const Icon(Icons.logout),
+            onPressed: () => _keluar(context),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           _KartuSaldo(
@@ -28,56 +63,71 @@ class BerandaScreen extends StatelessWidget {
             pemasukan: p.totalPemasukan,
             pengeluaran: p.totalPengeluaran,
           ),
+          if (p.error != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Text(
+                'Gagal memuat atau menyimpan data: ${p.error}',
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
           Expanded(
-            child: p.daftar.isEmpty
-                ? const Center(
-                    child: Text(
-                      'Belum ada transaksi.\nTekan tombol + untuk menambah.',
-                      textAlign: TextAlign.center,
-                    ),
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.only(bottom: 88),
-                    itemCount: p.daftar.length,
-                    itemBuilder: (context, i) {
-                      final t = p.daftar[i];
-                      return Dismissible(
-                        key: ValueKey(t.id),
-                        direction: DismissDirection.endToStart,
-                        background: Container(
-                          color: Colors.red,
-                          alignment: Alignment.centerRight,
-                          padding: const EdgeInsets.only(right: 20),
-                          child: const Icon(Icons.delete, color: Colors.white),
+            child: p.memuat
+                ? const Center(child: CircularProgressIndicator())
+                : p.daftar.isEmpty
+                    ? const Center(
+                        child: Text(
+                          'Belum ada transaksi.\nTekan tombol + untuk menambah.',
+                          textAlign: TextAlign.center,
                         ),
-                        onDismissed: (_) => p.hapus(t.id),
-                        child: ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: t.isPemasukan
-                                ? Colors.green.shade100
-                                : Colors.red.shade100,
-                            child: Icon(
-                              t.isPemasukan
-                                  ? Icons.arrow_downward
-                                  : Icons.arrow_upward,
-                              color: t.isPemasukan ? Colors.green : Colors.red,
+                      )
+                    : ListView.builder(
+                        padding: const EdgeInsets.only(bottom: 88),
+                        itemCount: p.daftar.length,
+                        itemBuilder: (context, i) {
+                          final t = p.daftar[i];
+                          return Dismissible(
+                            key: ValueKey(t.id),
+                            direction: DismissDirection.endToStart,
+                            background: Container(
+                              color: Colors.red,
+                              alignment: Alignment.centerRight,
+                              padding: const EdgeInsets.only(right: 20),
+                              child: const Icon(Icons.delete,
+                                  color: Colors.white),
                             ),
-                          ),
-                          title: Text(t.judul),
-                          subtitle:
-                              Text('${t.kategori} • ${formatTanggal(t.tanggal)}'),
-                          trailing: Text(
-                            '${t.isPemasukan ? '+' : '-'}${formatRupiah(t.jumlah)}',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: t.isPemasukan ? Colors.green : Colors.red,
+                            onDismissed: (_) => p.hapus(t.id),
+                            child: ListTile(
+                              leading: CircleAvatar(
+                                backgroundColor: t.isPemasukan
+                                    ? Colors.green.shade100
+                                    : Colors.red.shade100,
+                                child: Icon(
+                                  t.isPemasukan
+                                      ? Icons.arrow_downward
+                                      : Icons.arrow_upward,
+                                  color: t.isPemasukan
+                                      ? Colors.green
+                                      : Colors.red,
+                                ),
+                              ),
+                              title: Text(t.judul),
+                              subtitle: Text(
+                                  '${t.kategori} • ${formatTanggal(t.tanggal)}'),
+                              trailing: Text(
+                                '${t.isPemasukan ? '+' : '-'}${formatRupiah(t.jumlah)}',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: t.isPemasukan
+                                      ? Colors.green
+                                      : Colors.red,
+                                ),
+                              ),
+                              onTap: () => _bukaForm(context, t),
                             ),
-                          ),
-                          onTap: () => _bukaForm(context, t),
-                        ),
-                      );
-                    },
-                  ),
+                          );
+                        },
+                      ),
           ),
         ],
       ),
